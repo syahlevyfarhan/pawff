@@ -3,42 +3,64 @@
 namespace App\Controllers;
 
 use App\Controllers\BaseController;
-use CodeIgniter\HTTP\ResponseInterface;
 use App\Models\PostModel;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 class Post extends BaseController
 {
+    // tampil semua post
     public function index()
-	{
-    // buat object model $post
-    $post = new PostModel();
+    {
+        $post = new PostModel();
 
-    /*
-     siapkan data untuk dikirim ke view dengan nama $posts
-     dan isi datanya dengan post yang sudah terbit
-    */
-    $data['posts'] = $post->where('status', 'published')->findAll();
+        $data['posts'] = $post
+            ->where('status', 'published')
+            ->orderBy('tanggal_acara', 'ASC') // urut acara
+            ->findAll();
 
-    // kirim data ke view
-    echo view('post', $data);
-	}
+        return view('post', $data);
+    }
 
-	//------------------------------------------------------------
+    // form tambah post
+    public function new()
+    {
+        return view('admin_post_create');
+    }
 
-	public function viewPost($slug)
-	{
-		$post = new PostModel();
-		$data['post'] = $post->where([
-			'slug' => $slug,
-			'status' => 'published'
-		])->first();
+    // simpan post
+    public function save()
+    {
+        $model = new PostModel();
 
-        // tampilkan 404 error jika data tidak ditemukan
-		if (!$data['post']) {
-			throw PageNotFoundException::forPageNotFound();
-		}
+        $tanggal = $this->request->getPost('tanggal_acara');
 
-		echo view('post_detail', $data);
-	}
+        $model->save([
+            'title' => $this->request->getPost('title'),
+            'slug' => url_title($this->request->getPost('title'), '-', true),
+            'content' => $this->request->getPost('content'),
+            'status' => $this->request->getPost('status'),
+            'tanggal_acara' => $tanggal 
+                ? date('Y-m-d H:i:s', strtotime($tanggal)) 
+                : null,
+        ]);
+
+        return redirect()->to('/');
+    }
+
+    // detail post
+    public function viewPost($slug)
+    {
+        $post = new PostModel();
+
+        $data['post'] = $post->where([
+            'slug' => $slug,
+            'status' => 'published'
+        ])->first();
+
+        if (!$data['post']) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+
+        return view('post_detail', $data);
+    }
 }

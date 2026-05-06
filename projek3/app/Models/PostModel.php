@@ -11,17 +11,19 @@ class PostModel extends Model
 
     protected $returnType = 'array';
 
-    //  Field yang boleh diinsert
+    // 🔥 WAJIB TAMBAH FIELD INI
     protected $allowedFields = [
         'title',
         'slug',
         'content',
         'image',
+        'status',           // ✅ tambah
+        'tanggal_acara',    // ✅ tambah
         'created_at'
     ];
+
     protected $useTimestamps = false;
 
-    // Optional validation
     protected $validationRules = [
         'title' => 'required|min_length[3]',
         'content' => 'required'
